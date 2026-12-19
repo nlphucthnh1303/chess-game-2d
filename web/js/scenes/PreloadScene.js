@@ -27,19 +27,20 @@ export class PreloadScene extends Phaser.Scene {
       if (this.loadingLabel) this.loadingLabel.setText('Hoàn Tất!');
     });
 
-    // ---- Piece atlas images ----
-    this.load.image('white_team_atlas', 'assets/pieces/white/white_team.jpg');
-    this.load.image('black_team_atlas', 'assets/pieces/black/black_team.jpg');
+    // ---- Chibi Piece Images (Transparent PNGs) ----
+    const pieces = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'];
+    pieces.forEach(p => {
+      this.load.image(`white_${p}`, `assets/pieces/white/white_${p}.png`);
+      this.load.image(`black_${p}`, `assets/pieces/black/black_${p}.png`);
+    });
 
-    // ---- Particle ----
+    // ---- Particle Textures ----
     this.load.image('particle', this.makeParticleDataURL());
+    this.load.image('star', this.makeStarDataURL());
+    this.load.image('sparkle', this.makeSparkleDataURL());
   }
 
   create() {
-    // Slice sprites from team atlas
-    SpriteUtils.sliceTeamAtlas(this, 'white_team_atlas', 'white', true);
-    SpriteUtils.sliceTeamAtlas(this, 'black_team_atlas', 'black', false);
-
     // Short delay for loading screen visibility
     this.time.delayedCall(600, () => {
       this.cameras.main.fadeOut(300, 0, 0, 0);
@@ -127,4 +128,36 @@ export class PreloadScene extends Phaser.Scene {
     ctx.fillRect(0, 0, 32, 32);
     return c.toDataURL();
   }
+
+  makeStarDataURL() {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffe066';
+    ctx.beginPath();
+    const cx = 16, cy = 16, outerR = 14, innerR = 6;
+    for (let i = 0; i < 5; i++) {
+      ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * outerR + cx, -Math.sin((18 + i * 72) * Math.PI / 180) * outerR + cy);
+      ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * innerR + cx, -Math.sin((54 + i * 72) * Math.PI / 180) * innerR + cy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    return c.toDataURL();
+  }
+
+  makeSparkleDataURL() {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(16, 2);
+    ctx.quadraticCurveTo(16, 16, 30, 16);
+    ctx.quadraticCurveTo(16, 16, 16, 30);
+    ctx.quadraticCurveTo(16, 16, 2, 16);
+    ctx.quadraticCurveTo(16, 16, 16, 2);
+    ctx.fill();
+    return c.toDataURL();
+  }
 }
+
